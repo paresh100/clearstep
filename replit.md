@@ -21,7 +21,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server
+│   └── clearstep/          # ClearStep mobile app (Expo + React Native)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -35,6 +36,36 @@ artifacts-monorepo/
 └── package.json            # Root package with hoisted devDeps
 ```
 
+## ClearStep — Mobile App
+
+ClearStep is a premium mindset and action coaching app. No AI, no fluff — direct truths, reframes, and clear actions delivered daily.
+
+### Features (MVP)
+- **Onboarding**: 4-slide intro flow
+- **Daily Reset** (Home): Truth, Reframe, Action, Reflect — content rotates daily
+- **Mood Check-In**: 11 moods → instant direction, reframe, and next action
+- **Emergency Reset**: One-tap reset with grounding + calming + action
+- **Journal**: Free-text entries with 4 fields + tags
+- **Progress**: 6 stats, weekly calendar, top moods
+- **Library**: 10 mindset categories (confidence, discipline, focus, burnout, anxiety, starting over, hard decisions, letting go, self-respect, heartbreak)
+- **Settings**: Reminder time, notifications toggle, data reset
+
+### Architecture
+- **Framework**: Expo + React Native + TypeScript
+- **Persistence**: AsyncStorage (local, no backend needed)
+- **State**: React Context (AppContext) + React Query (for future backend)
+- **Navigation**: Expo Router with file-based routing; 5 primary tabs + modal screens
+- **Theming**: Dark/light theme auto via `useColors()` hook from `constants/colors.ts`
+
+### Key Files
+- `artifacts/clearstep/context/AppContext.tsx` — global state (onboarding, resets, journal, progress)
+- `artifacts/clearstep/data/content.ts` — all static content (daily resets, mood responses, library)
+- `artifacts/clearstep/constants/colors.ts` — dark/light theme tokens (teal + gold + charcoal)
+- `artifacts/clearstep/app/_layout.tsx` — root layout with providers + onboarding redirect
+- `artifacts/clearstep/app/(tabs)/` — 5 main tabs
+- `artifacts/clearstep/app/library.tsx` — library modal
+- `artifacts/clearstep/app/settings.tsx` — settings modal
+
 ## TypeScript & Composite Projects
 
 Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
@@ -47,50 +78,3 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 - `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
-
-## Packages
-
-### `artifacts/api-server` (`@workspace/api-server`)
-
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
-
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
-
-### `lib/db` (`@workspace/db`)
-
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
-
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
-
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
-
-### `lib/api-spec` (`@workspace/api-spec`)
-
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

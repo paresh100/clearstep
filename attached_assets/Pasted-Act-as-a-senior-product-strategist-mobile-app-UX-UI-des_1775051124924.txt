@@ -1,0 +1,807 @@
+Act as a senior product strategist, mobile app UX/UI designer, and React Native app architect.
+
+Create a mobile app called **One Clear Step**.
+
+This app must be designed in a way that fits this workflow:
+
+- Replit is used first for fast UX/UI, mobile screen flow, rapid front-end build, and prototype quality
+- GitHub is the source of truth for the codebase
+- Codex and sometimes Claude Code are used after that to refactor, improve architecture, remove weak shortcuts, harden persistence, improve backend logic, debug issues, and make the app production-safe
+- Do not build this in a way that creates hidden dependency on Replit backend, Replit database, or Replit-hosted APIs for core product function unless explicitly stated as optional
+- The app should be portable, cleanly structured, and suitable for eventual release to both Apple App Store and Google Play
+- Prefer one cross-platform codebase where practical
+- Expo + React Native + TypeScript is the preferred direction unless there is a strong reason to change it
+- Think in terms of fast prototype first, then GitHub-owned hardening and production cleanup
+
+I want this app to be a **direct, grounded, no-fluff motivation and mindset coach**.
+
+It is not a quote app.  
+It is not cheesy.  
+It is not overly spiritual.  
+It is not fake positive.  
+It is not a therapy app.  
+It is not a medical app.
+
+It should feel sharp, useful, premium, calm, modern, emotionally intelligent, and action-based.
+
+The purpose of the app is to help people reset their mind quickly, stop spiraling, get unstuck, and take one useful action each day.
+
+The core idea is:
+
+**You do not need more noise. You need one clear step.**
+
+## Product Goal
+
+The app should help users do three things fast:
+
+1. interrupt overthinking
+2. regain clarity
+3. take one useful action
+
+The app should reduce hesitation and mental clutter by giving the user a short daily structure:
+
+- one hard truth
+- one mindset reframe
+- one clear action
+- one reflection prompt
+
+The user should leave the app feeling calmer, clearer, and more likely to act.
+
+## Target User
+
+Design for adults who:
+
+- feel stuck
+- overthink
+- feel mentally cluttered
+- struggle to start
+- feel low motivation
+- are rebuilding confidence
+- are going through a hard period
+- want direct support, not fluff
+- want practical advice, not fake hype
+
+Emotional states the app should serve:
+
+- stuck
+- stressed
+- flat
+- angry
+- tired
+- anxious
+- distracted
+- overwhelmed
+- low confidence
+- focused
+- strong
+
+This should appeal to users who want serious, calm, practical support.
+
+## Brand Style
+
+The brand should feel:
+
+- calm
+- direct
+- premium
+- serious
+- modern
+- emotionally intelligent
+- clean
+- focused
+
+Avoid:
+
+- childish design
+- gimmicks
+- clutter
+- loud fake motivation
+- endless gradients
+- quote-app energy
+- cheesy positivity
+- overdesigned spirituality
+- cartoon gamification
+
+## Visual Design Direction
+
+Create a dark premium mobile interface with strong readability.
+
+Suggested style:
+
+- near-black or deep charcoal background
+- warm white text
+- muted secondary text
+- clean cards
+- soft contrast
+- premium typography
+- restrained accent colors
+- smooth spacing
+- subtle shadows if used
+- simple iconography
+- elegant transitions
+- mobile-first layout
+- polished bottom tab navigation
+
+Suggested accents:
+
+- muted teal or calm blue
+- subtle warm gold or sand for highlights
+- muted rust or soft orange/red for urgent reset states
+
+The UI should feel like:
+
+- a serious self-improvement product
+- a premium coaching tool
+- something people would genuinely open every day
+- cleaner and better than typical motivation apps
+
+## Product Principles
+
+These principles must guide the product:
+
+1. Clear over clever  
+2. Action over consumption  
+3. Calm over hype  
+4. Short over bloated  
+5. Premium over trendy  
+6. Emotionally useful over visually noisy  
+7. Portable architecture over platform lock-in  
+
+## Main User Loop
+
+The core product loop should be:
+
+1. user opens app
+2. user sees today’s reset
+3. user checks in or selects current mood
+4. app gives one reframe and one clear action
+5. user completes or saves the action
+6. user optionally journals
+7. progress updates
+8. user returns the next day
+
+This loop is the heart of the app.
+
+## MVP Scope
+
+Build a polished MVP with these features only:
+
+- onboarding
+- daily reset home screen
+- mood check-in
+- emergency reset
+- progress tracking
+- reflection journal
+- content library
+- settings
+- local persistence
+- clean mobile navigation
+- reminder-ready settings structure
+- premium-ready placeholders only
+
+Do not overbuild.
+
+Do not include in MVP:
+
+- AI chat
+- community
+- social feed
+- cloud-required accounts
+- therapist or medical features
+- heavy analytics dashboards
+- complicated habit systems
+- large audio systems beyond placeholder support
+- complex paywalls
+- backend-required features
+
+## Navigation Structure
+
+Use a clean mobile navigation system.
+
+Recommended primary tabs:
+
+- Home
+- Check-In
+- Reset
+- Journal
+- Progress
+
+Secondary access:
+
+- Library
+- Settings
+
+You may place Library and Settings behind top-right actions or profile/menu access if that produces a cleaner mobile flow.
+
+Keep navigation obvious and low friction.
+
+## Main Screens
+
+### 1. Home Screen — Daily Reset
+
+This is the main screen and anchor experience.
+
+Goal:
+Give the user a useful reset within 20 seconds.
+
+Must show:
+
+- today’s reset title
+- one hard truth
+- one mindset reframe
+- one clear action
+- one reflection prompt
+- action complete CTA
+
+Suggested section labels:
+
+- Today’s Reset
+- Truth
+- Reframe
+- Your Next Step
+- Reflect
+
+The action must be the main functional item.
+
+Example actions:
+
+- Send the message you are avoiding
+- Do ten minutes of focused work
+- Stop checking your phone for one hour
+- Write down the one thing bothering you
+- Go for a ten-minute walk and reset
+
+Example content:
+
+- Truth: You are not confused. You are avoiding a decision.
+- Reframe: Clarity often comes after movement.
+- Next Step: Write down the decision you keep delaying. Set a 10-minute timer.
+- Reflect: What are you hoping will solve itself?
+
+UX rules for this screen:
+
+- make the action card visually strongest
+- do not overload the screen
+- keep copy short
+- avoid endless content swiping
+- make completion easy
+
+### 2. Mood Check-In Screen
+
+Goal:
+Let the user name their state and get fast, useful direction.
+
+Mood options:
+
+- stuck
+- stressed
+- flat
+- angry
+- tired
+- anxious
+- distracted
+- overwhelmed
+- low confidence
+- focused
+- strong
+
+Flow:
+
+1. user selects mood
+2. app instantly shows one direct message
+3. one reframe
+4. one next action
+5. optional save or log
+
+Example for stuck:
+
+- Direct message: You do not need a full plan right now.
+- Reframe: Movement creates energy. Waiting drains it.
+- Next action: Pick the smallest unfinished task and do five minutes only.
+
+UX rules:
+
+- use tap cards or chips
+- no dropdowns
+- no long form
+- one-screen interaction where possible
+- instant response
+
+### 3. Emergency Reset Screen
+
+Goal:
+Help the user in bad moments with speed and emotional control.
+
+Primary CTA:
+
+**Reset Me Now**
+
+When triggered, show:
+
+- one grounding message
+- one calming cue
+- one simple next action
+- optional one-minute reset audio placeholder
+- optional breathing/reset animation placeholder
+
+Example:
+
+- Grounding line: Stop trying to solve your whole life in this mood.
+- Calming cue: Put both feet on the ground. Unclench your jaw.
+- Next action: Put your phone down and breathe slowly for 60 seconds.
+
+UX rules:
+
+- one tap to result
+- ultra low friction
+- this screen must feel stable, not dramatic
+- use stronger accent color only with restraint
+
+### 4. Journal Screen
+
+Goal:
+Allow fast, honest reflection without making journaling feel heavy.
+
+Fields:
+
+- what I am feeling
+- what I am avoiding
+- what I need to do next
+- one honest thought
+
+Actions:
+
+- quick save
+- edit
+- delete
+- view past entries
+
+Optional tags:
+
+- work
+- relationships
+- confidence
+- burnout
+- discipline
+- focus
+
+UX rules:
+
+- simple text entry
+- partial entry allowed
+- clean recent entry cards
+- fast save
+- no clutter
+
+### 5. Progress Screen
+
+Goal:
+Track useful behaviour, not fake engagement.
+
+Show:
+
+- days used
+- actions completed
+- current streak
+- weekly consistency
+- moods logged
+- journal entries saved
+- most common moods
+- reset completion rate
+
+This should feel encouraging but serious.
+
+Avoid:
+
+- childish badges
+- confetti overload
+- cartoon reward systems
+
+### 6. Library Screen
+
+Goal:
+Let users browse mindset packs by need.
+
+Categories:
+
+- confidence
+- discipline
+- heartbreak
+- focus
+- self-respect
+- burnout
+- starting over
+- anxiety reset
+- hard decisions
+- letting go
+
+Each category should include:
+
+- short direct messages
+- action prompts
+- reframes
+- reflection prompts
+
+UX rules:
+
+- card-based category list or grid
+- clean category detail pages
+- clear grouping
+- no text walls
+
+### 7. Settings Screen
+
+Include:
+
+- notifications toggle
+- daily reminder time
+- dark theme default
+- privacy policy
+- support
+- export journal entries
+- premium placeholder
+- account placeholder for future
+- app version
+- reset app data option with confirmation
+
+Keep it simple.
+
+## Onboarding
+
+Create a short onboarding flow.
+
+Goal:
+Explain the app fast and get the user into the core loop quickly.
+
+Suggested onboarding pages:
+
+1. This app gives you one clear step  
+2. No fluff. Just clarity and action  
+3. Check in, reset, move forward  
+4. Choose your reminder and begin  
+
+Final CTA:
+
+**Start Resetting**
+
+Optional onboarding setup:
+
+- reminder time
+- main struggle selection such as focus, stress, confidence, discipline, overthinking
+
+Keep onboarding short. Under 60 seconds.
+
+## Content Style
+
+All content must be:
+
+- short
+- direct
+- grounded
+- emotionally smart
+- practical
+- calm
+- useful
+- action-based
+
+Write in a way that feels serious and human.
+
+Allowed examples:
+
+- You are not behind. You are distracted.
+- Clarity comes after action, not before it.
+- You do not need to feel ready. You need to move.
+- Most stress is delayed decision-making.
+- Stop negotiating with what you already know.
+- Action ends loops that thought keeps feeding.
+- Too much input is weakening your judgment.
+- Avoidance grows stress faster than action does.
+
+Do not write:
+
+- cringe affirmations
+- fake positivity
+- overblown spirituality
+- therapist-style copy
+- long essays
+- soft vague self-help filler
+
+## Sample MVP Content
+
+Provide sample content for the app.
+
+Examples:
+
+### Daily Reset Sample 1
+- Title: Stop Delaying
+- Truth: You already know what needs attention.
+- Reframe: Avoidance grows stress faster than action does.
+- Action: Spend ten minutes on the task you keep circling.
+- Reflection: What gets easier the moment you begin?
+
+### Daily Reset Sample 2
+- Title: Cut the Noise
+- Truth: Too much input is weakening your judgment.
+- Reframe: Clarity returns when the noise drops.
+- Action: Put your phone away for one hour and finish one thing.
+- Reflection: What has been stealing your attention most?
+
+### Mood Sample — Anxious
+- Message: Your mind is trying to outrun uncertainty.
+- Reframe: You do not need to solve all outcomes right now.
+- Action: Write the next concrete task. Ignore the rest for 15 minutes.
+
+### Emergency Reset Sample
+- Grounding line: This moment does not need a dramatic reaction.
+- Cue: Lower your shoulders. Slow your breathing.
+- Action: Sit down. Breathe in for four. Out for six. Repeat five times.
+
+## UX Rules
+
+- keep friction low
+- keep all flows obvious
+- every screen must feel useful
+- the core experience must work in seconds
+- reduce taps
+- avoid dead ends
+- do not make the user read too much
+- every screen should answer: what should I do now?
+- focus on emotional clarity and action, not engagement tricks
+
+## Technical Direction
+
+This app must be structured for rapid Replit build first, then GitHub ownership, then Codex / Claude Code cleanup.
+
+### Build Strategy
+
+#### Phase 1 — Replit
+Use Replit for:
+
+- fast UI execution
+- mobile screen flow
+- front-end prototype
+- component setup
+- visual polish
+- early app interaction
+- local-only logic
+
+#### Phase 2 — GitHub
+GitHub must be treated as the real home of the code:
+
+- source of truth
+- commit history
+- branch structure
+- handoff point for refactor and production hardening
+
+#### Phase 3 — Codex / Claude Code
+Use Codex or Claude Code for:
+
+- refactoring
+- architecture cleanup
+- state management cleanup
+- persistence hardening
+- debugging
+- backend separation if needed later
+- production-safe patterns
+- code quality improvements
+- removing shortcuts taken during prototype stage
+
+## Stack Direction
+
+Preferred stack:
+
+- Expo
+- React Native
+- TypeScript
+- Expo Router or React Navigation
+- lightweight state management such as Zustand or simple context/store
+- AsyncStorage for MVP persistence
+- expo-notifications for reminder structure
+- minimal dependencies only
+
+Avoid unnecessary libraries.
+
+## Persistence and Backend Strategy
+
+The MVP should work without a backend.
+
+### MVP persistence
+Use local storage for:
+
+- journal entries
+- progress
+- streaks
+- check-ins
+- settings
+- completion state
+
+### Content source
+Use bundled local content files or JSON for:
+
+- daily reset content
+- mood responses
+- emergency reset content
+- library packs
+
+### Later portable backend options
+If backend or sync is needed later, structure the app so these can be added cleanly and swapped later:
+
+- Supabase
+- Firebase
+- custom Node backend
+- serverless API layer
+- PostgreSQL-backed service
+
+Do not build the core app around Replit-hosted backend dependency.
+
+## Architecture Rules
+
+Structure the app so these layers are clearly separated:
+
+- UI layer
+- state layer
+- content layer
+- persistence layer
+
+This should make it easy later to swap:
+
+- local storage to cloud sync
+- bundled content to CMS/API
+- anonymous local use to account system
+
+without rewriting the whole app.
+
+## Suggested Folder Structure
+
+Use a clean scalable folder structure like this:
+
+app/
+components/
+  ui/
+  cards/
+  journal/
+  progress/
+features/
+  daily-reset/
+  mood-checkin/
+  emergency-reset/
+  journal/
+  progress/
+  library/
+data/
+  resets/
+  moods/
+  categories/
+lib/
+  storage/
+  notifications/
+  analytics/
+store/
+types/
+constants/
+assets/
+
+Do not dump everything into screens.
+
+## Suggested Data Models
+
+Design a clean local-first data model for:
+
+- daily reset content
+- mood responses
+- emergency resets
+- journal entries
+- progress and streaks
+- content categories
+- user preferences
+
+Suggested model ideas:
+
+- ResetItem
+- MoodResponse
+- JournalEntry
+- DailyCompletion
+- UserPreferences
+
+Make the data model scalable and easy to move later from local-only to cloud-backed if needed.
+
+## Reusable Components
+
+Design reusable components such as:
+
+- AppShell
+- ScreenHeader
+- ResetCard
+- TruthCard
+- ReframeCard
+- ActionCard
+- ReflectionCard
+- MoodChip
+- PrimaryButton
+- SecondaryButton
+- ProgressStatCard
+- JournalInputCard
+- CategoryCard
+- EmptyState
+- SectionTitle
+- ConfirmationModal
+- ExportSheet
+- ReminderTimePicker
+- CompletionToggle
+
+Keep component design clean and reusable.
+
+## Monetisation Structure
+
+Do not overbuild monetisation now. Make the structure ready.
+
+### Free
+- daily reset
+- mood check-in
+- emergency reset
+- basic journal
+- basic progress
+- limited library access
+
+### Premium later
+- full library
+- deeper category packs
+- advanced mood history
+- audio reset packs
+- richer insights
+- favourites
+- enhanced export
+
+Premium should feel like added depth, not blocked basics.
+
+## App Store Positioning
+
+Position the app as:
+
+- motivation
+- mindset clarity
+- emotional reset
+- productivity support
+- confidence support
+- discipline support
+
+Do not position it as:
+
+- medical
+- therapy
+- treatment
+- diagnosis
+- crisis intervention
+
+## Deliverables Required
+
+I want the output to include all of the following in one complete response:
+
+1. clear app structure  
+2. screen-by-screen breakdown  
+3. mobile-first layout guidance  
+4. reusable component system  
+5. navigation flow  
+6. local-first data setup  
+7. sample content  
+8. folder structure  
+9. architecture direction  
+10. polished MVP build plan  
+11. clear separation between prototype decisions and long-term production decisions  
+12. recommendations that fit Replit first, GitHub second, Codex / Claude Code third  
+
+## Output Rules
+
+- focus on execution
+- make the app feel real
+- make it feel launchable
+- do not add filler
+- do not overcomplicate
+- do not create fake broken future features
+- prioritize mobile UX and practical flow
+- prioritize portability and production readiness
+- make it much better than typical motivation apps
+- optimize for strong Replit prototyping and clean later hardening
+- keep the product sharp, serious, and useful
+
+Now produce a full, polished, execution-ready mobile app PRD for **One Clear Step** using all instructions above.

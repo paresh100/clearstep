@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "mIyAjx9wxmnmlnog1CZzb"
+uri = "file://artifacts/clearstep/assets/images/icon.png"
+type = "image"
+title = "generated_image"
