@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   Platform,
@@ -11,43 +11,24 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "@/components/Card";
+import { LibraryCategoryCard } from "@/components/LibraryCategoryCard";
 import { SectionLabel } from "@/components/SectionLabel";
 import { Body, Heading, Muted, Subheading } from "@/components/Typography";
 import { LibraryCategory, LIBRARY_CATEGORIES } from "@/data/content";
 import { useColors } from "@/hooks/useColors";
 
-function CategoryList({ onSelect }: { onSelect: (cat: LibraryCategory) => void }) {
-  const colors = useColors();
-  return (
-    <View style={styles.catGrid}>
-      {LIBRARY_CATEGORIES.map((cat) => (
-        <TouchableOpacity
-          key={cat.id}
-          activeOpacity={0.8}
-          onPress={() => onSelect(cat)}
-          style={[
-            styles.catCard,
-            {
-              backgroundColor: colors.card,
-              borderRadius: colors.radius,
-              borderColor: colors.border,
-              borderWidth: 1,
-            },
-          ]}
-        >
-          <Text style={[styles.catTitle, { color: colors.foreground, fontFamily: "Inter_600SemiBold" }]}>
-            {cat.title}
-          </Text>
-          <Muted numberOfLines={2}>{cat.description}</Muted>
-          <View style={styles.entryCount}>
-            <Feather name="book" size={12} color={colors.mutedForeground} />
-            <Muted style={{ fontSize: 12 }}>{cat.entries.length} entries</Muted>
-          </View>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-}
+const CATEGORY_META: Record<string, { icon: string; color: string }> = {
+  confidence: { icon: "award", color: "#FBBF24" },
+  discipline: { icon: "target", color: "#4ECDC4" },
+  focus: { icon: "crosshair", color: "#60A5FA" },
+  burnout: { icon: "battery", color: "#F97316" },
+  anxiety: { icon: "zap", color: "#A78BFA" },
+  "starting-over": { icon: "refresh-cw", color: "#10B981" },
+  "hard-decisions": { icon: "git-branch", color: "#EF4444" },
+  "letting-go": { icon: "wind", color: "#9CA3AF" },
+  "self-respect": { icon: "shield", color: "#C8A96E" },
+  heartbreak: { icon: "heart", color: "#F472B6" },
+};
 
 function CategoryDetail({
   category,
@@ -58,6 +39,8 @@ function CategoryDetail({
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const meta = CATEGORY_META[category.id] ?? { icon: "book", color: colors.primary };
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
@@ -74,14 +57,26 @@ function CategoryDetail({
         </Text>
       </TouchableOpacity>
 
-      <View style={{ paddingHorizontal: 20, gap: 6, marginBottom: 20 }}>
-        <Heading>{category.title}</Heading>
-        <Muted>{category.description}</Muted>
+      <View style={styles.categoryHeader}>
+        <View style={[styles.categoryIconLarge, { backgroundColor: meta.color + "20" }]}>
+          <Feather name={meta.icon as any} size={32} color={meta.color} />
+        </View>
+        <Heading style={{ marginTop: 14 }}>{category.title}</Heading>
+        <Muted style={{ marginTop: 4 }}>{category.description}</Muted>
+        <View style={[styles.entryBadge, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Feather name="book-open" size={12} color={colors.mutedForeground} />
+          <Muted style={{ fontSize: 12 }}>{category.entries.length} entries</Muted>
+        </View>
       </View>
 
-      <View style={{ paddingHorizontal: 20, gap: 16 }}>
+      <View style={{ paddingHorizontal: 20, gap: 24 }}>
         {category.entries.map((entry, i) => (
           <View key={i} style={styles.entryGroup}>
+            <View style={[styles.entryNumber, { backgroundColor: meta.color + "18", borderColor: meta.color + "30" }]}>
+              <Text style={[styles.entryNumberText, { color: meta.color, fontFamily: "Inter_700Bold" }]}>
+                {String(i + 1).padStart(2, "0")}
+              </Text>
+            </View>
             <Card style={styles.entryCard}>
               <SectionLabel text="Truth" />
               <Body style={{ color: colors.foreground }}>{entry.truth}</Body>
@@ -90,7 +85,7 @@ function CategoryDetail({
               <SectionLabel text="Reframe" />
               <Body style={{ color: colors.accent }}>{entry.reframe}</Body>
             </Card>
-            <Card style={[styles.entryCard, { borderColor: colors.primary + "44", backgroundColor: colors.primary + "0A", borderWidth: 1 }]}>
+            <Card style={[styles.entryCard, { borderColor: meta.color + "44", backgroundColor: meta.color + "0A", borderWidth: 1 }]}>
               <SectionLabel text="Action" />
               <Body style={{ color: colors.foreground, fontFamily: "Inter_500Medium" }}>{entry.action}</Body>
             </Card>
@@ -128,7 +123,7 @@ export default function LibraryScreen() {
       contentContainerStyle={{ paddingTop: topPad + 8, paddingBottom: bottomPad + 24 }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={{ paddingHorizontal: 20, gap: 4, marginBottom: 12 }}>
+      <View style={{ paddingHorizontal: 20, gap: 4, marginBottom: 16 }}>
         <View style={styles.topRow}>
           <Text style={[styles.screenTitle, { color: colors.foreground, fontFamily: "Inter_700Bold" }]}>
             Library
@@ -142,8 +137,15 @@ export default function LibraryScreen() {
         </View>
         <Subheading>Browse mindset packs by need.</Subheading>
       </View>
-      <View style={{ paddingHorizontal: 20 }}>
-        <CategoryList onSelect={setSelected} />
+
+      <View style={styles.categoriesContainer}>
+        {LIBRARY_CATEGORIES.map((cat) => (
+          <LibraryCategoryCard
+            key={cat.id}
+            category={cat}
+            onPress={() => setSelected(cat)}
+          />
+        ))}
       </View>
     </ScrollView>
   );
@@ -170,21 +172,32 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
   },
-  catGrid: {
-    gap: 12,
+  categoriesContainer: {
+    paddingHorizontal: 20,
+    gap: 10,
   },
-  catCard: {
-    padding: 18,
-    gap: 6,
+  categoryHeader: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 24,
+    alignItems: "flex-start",
   },
-  catTitle: {
-    fontSize: 17,
+  categoryIconLarge: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  entryCount: {
+  entryBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginTop: 4,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
   },
   backButton: {
     flexDirection: "row",
@@ -199,6 +212,18 @@ const styles = StyleSheet.create({
   },
   entryGroup: {
     gap: 10,
+    position: "relative",
+  },
+  entryNumber: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignSelf: "flex-start",
+    marginBottom: 2,
+  },
+  entryNumberText: {
+    fontSize: 13,
   },
   entryCard: {
     gap: 6,

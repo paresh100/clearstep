@@ -12,12 +12,23 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "@/components/Card";
+import { DailyStrip } from "@/components/DailyStrip";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { SectionLabel } from "@/components/SectionLabel";
-import { Body, Heading, Muted, Subheading } from "@/components/Typography";
+import { Body, Muted, Subheading } from "@/components/Typography";
 import { useApp } from "@/context/AppContext";
 import { getDailyContent } from "@/data/content";
 import { useColors } from "@/hooks/useColors";
+
+const FOCUS_ICONS: Record<number, string> = {
+  0: "sun",
+  1: "target",
+  2: "compass",
+  3: "anchor",
+  4: "shield",
+  5: "star",
+  6: "zap",
+};
 
 export default function HomeScreen() {
   const colors = useColors();
@@ -41,8 +52,10 @@ export default function HomeScreen() {
   };
 
   const today = new Date();
+  const dayIndex = today.getDay();
   const dayName = today.toLocaleDateString("en-US", { weekday: "long" });
   const dateStr = today.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  const focusIcon = FOCUS_ICONS[dayIndex] ?? "sun";
 
   return (
     <ScrollView
@@ -68,17 +81,28 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
+        <DailyStrip />
+
         {todayReset?.actionCompleted && (
           <View style={[styles.completedBanner, { backgroundColor: colors.primary + "18", borderColor: colors.primary + "33" }]}>
             <Feather name="check-circle" size={16} color={colors.primary} />
-            <Muted style={{ color: colors.primary }}>Reset complete for today</Muted>
+            <Muted style={{ color: colors.primary }}>Reset complete for today — you did the work.</Muted>
           </View>
         )}
 
-        <Card style={styles.titleCard}>
-          <Subheading style={{ marginBottom: 6 }}>Today's focus</Subheading>
-          <Heading>{daily.title}</Heading>
-        </Card>
+        <View style={[styles.focusHero, { backgroundColor: colors.primary + "12", borderColor: colors.primary + "30", borderRadius: colors.radius }]}>
+          <View style={[styles.focusIconBox, { backgroundColor: colors.primary + "22" }]}>
+            <Feather name={focusIcon as any} size={28} color={colors.primary} />
+          </View>
+          <View style={styles.focusText}>
+            <Text style={[styles.focusLabel, { color: colors.mutedForeground, fontFamily: "Inter_400Regular" }]}>
+              Today's focus
+            </Text>
+            <Text style={[styles.focusTitle, { color: colors.foreground, fontFamily: "Inter_700Bold" }]}>
+              {daily.title}
+            </Text>
+          </View>
+        </View>
 
         <Card style={styles.contentCard}>
           <SectionLabel text="Truth" />
@@ -89,6 +113,7 @@ export default function HomeScreen() {
 
         <Card style={styles.contentCard}>
           <SectionLabel text="Reframe" />
+          <View style={[styles.reframeBar, { backgroundColor: colors.accent + "28" }]} />
           <Body style={[styles.contentText, { color: colors.accent }]}>
             {daily.reframe}
           </Body>
@@ -101,12 +126,17 @@ export default function HomeScreen() {
           ]}
           elevated
         >
-          <SectionLabel text="Your Next Step" />
+          <View style={styles.actionHeader}>
+            <View style={[styles.actionIconWrap, { backgroundColor: colors.primary + "22" }]}>
+              <Feather name="arrow-right-circle" size={18} color={colors.primary} />
+            </View>
+            <SectionLabel text="Your Next Step" style={{ marginBottom: 0 }} />
+          </View>
           <Body style={[styles.actionText, { color: colors.foreground, fontFamily: "Inter_500Medium" }]}>
             {daily.action}
           </Body>
           <PrimaryButton
-            title={todayReset?.actionCompleted ? "Done for Today" : "Mark Complete"}
+            title={todayReset?.actionCompleted ? "Done for Today ✓" : "Mark Complete"}
             onPress={handleComplete}
             disabled={todayReset?.actionCompleted}
             style={styles.completeButton}
@@ -120,7 +150,7 @@ export default function HomeScreen() {
           </Body>
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/journal")}
-            style={[styles.journalLink, { borderColor: colors.border }]}
+            style={[styles.journalLink, { borderColor: colors.border, backgroundColor: colors.secondary }]}
           >
             <Feather name="edit-2" size={14} color={colors.mutedForeground} />
             <Muted>Journal your answer</Muted>
@@ -171,24 +201,67 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
   },
-  titleCard: {
-    paddingVertical: 20,
+  focusHero: {
+    padding: 18,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+  focusIconBox: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  focusText: {
+    flex: 1,
+    gap: 4,
+  },
+  focusLabel: {
+    fontSize: 12,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+  },
+  focusTitle: {
+    fontSize: 19,
+    letterSpacing: -0.3,
+    lineHeight: 26,
   },
   contentCard: {
-    gap: 4,
+    gap: 8,
+  },
+  reframeBar: {
+    width: 36,
+    height: 3,
+    borderRadius: 2,
+    marginBottom: 2,
   },
   contentText: {
     fontSize: 16,
     lineHeight: 26,
   },
   actionCard: {
-    gap: 8,
+    gap: 10,
     borderWidth: 1,
+  },
+  actionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  actionIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
   actionText: {
     fontSize: 16,
     lineHeight: 26,
-    marginBottom: 12,
   },
   completeButton: {
     width: "100%",
@@ -196,9 +269,10 @@ const styles = StyleSheet.create({
   journalLink: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginTop: 10,
-    borderTopWidth: 1,
-    paddingTop: 12,
+    gap: 8,
+    marginTop: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 10,
   },
 });

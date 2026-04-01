@@ -1,21 +1,22 @@
-import * as Haptics from "expo-haptics";
 import React, { useState } from "react";
 import {
   Platform,
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Card } from "@/components/Card";
+import { MoodCard } from "@/components/MoodCard";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { SectionLabel } from "@/components/SectionLabel";
-import { Body, Heading, Muted, Subheading } from "@/components/Typography";
+import { Body, Muted, Subheading } from "@/components/Typography";
 import { Mood, useApp } from "@/context/AppContext";
 import { MOOD_CONTENT } from "@/data/content";
 import { useColors } from "@/hooks/useColors";
+import * as Haptics from "expo-haptics";
+import { Feather } from "@expo/vector-icons";
 
 const MOODS: { id: Mood; label: string }[] = [
   { id: "stuck", label: "Stuck" },
@@ -33,6 +34,20 @@ const MOODS: { id: Mood; label: string }[] = [
 
 const POSITIVE_MOODS: Mood[] = ["focused", "strong"];
 
+const MOOD_ACCENT: Record<string, string> = {
+  stuck: "#6B7280",
+  stressed: "#EF4444",
+  flat: "#9CA3AF",
+  angry: "#F97316",
+  tired: "#8B5CF6",
+  anxious: "#FBBF24",
+  distracted: "#60A5FA",
+  overwhelmed: "#3B82F6",
+  "low confidence": "#A78BFA",
+  focused: "#10B981",
+  strong: "#4ECDC4",
+};
+
 export default function CheckInScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -44,9 +59,6 @@ export default function CheckInScreen() {
   const bottomPad = Platform.OS === "web" ? 34 + 84 : insets.bottom + 84;
 
   const handleSelect = (mood: Mood) => {
-    if (Platform.OS !== "web") {
-      Haptics.selectionAsync();
-    }
     setSelected(mood);
     setSaved(false);
   };
@@ -61,7 +73,8 @@ export default function CheckInScreen() {
   };
 
   const content = selected ? MOOD_CONTENT[selected] : null;
-  const isPositive = selected && POSITIVE_MOODS.includes(selected);
+  const isPositive = selected ? POSITIVE_MOODS.includes(selected) : false;
+  const accentColor = selected ? MOOD_ACCENT[selected] ?? colors.primary : colors.primary;
 
   return (
     <ScrollView
@@ -78,68 +91,36 @@ export default function CheckInScreen() {
         </View>
 
         <View style={styles.moodGrid}>
-          {MOODS.map((mood) => {
-            const isSelected = selected === mood.id;
-            const isPos = POSITIVE_MOODS.includes(mood.id);
-            return (
-              <TouchableOpacity
-                key={mood.id}
-                onPress={() => handleSelect(mood.id)}
-                activeOpacity={0.75}
-                style={[
-                  styles.moodChip,
-                  {
-                    borderRadius: colors.radius - 2,
-                    borderWidth: 1,
-                    borderColor: isSelected
-                      ? isPos
-                        ? colors.accent
-                        : colors.primary
-                      : colors.border,
-                    backgroundColor: isSelected
-                      ? isPos
-                        ? colors.accent + "22"
-                        : colors.primary + "22"
-                      : colors.card,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.moodChipText,
-                    {
-                      fontFamily: isSelected ? "Inter_600SemiBold" : "Inter_400Regular",
-                      color: isSelected
-                        ? isPos
-                          ? colors.accent
-                          : colors.primary
-                        : colors.mutedForeground,
-                    },
-                  ]}
-                >
-                  {mood.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {MOODS.map((mood) => (
+            <MoodCard
+              key={mood.id}
+              mood={mood.id}
+              label={mood.label}
+              selected={selected === mood.id}
+              onSelect={handleSelect}
+            />
+          ))}
         </View>
 
         {content && (
           <View style={styles.response}>
-            <Card style={[styles.directCard, { borderColor: isPositive ? colors.accent + "44" : colors.primary + "44" }]}>
+            <View style={[styles.responseHeader, { backgroundColor: accentColor + "18", borderColor: accentColor + "44", borderRadius: colors.radius }]}>
+              <View style={[styles.responseIconWrap, { backgroundColor: accentColor + "28" }]}>
+                <Feather name="message-circle" size={20} color={accentColor} />
+              </View>
               <Body style={[styles.directMessage, { color: colors.foreground, fontFamily: "Inter_600SemiBold" }]}>
                 {content.message}
               </Body>
-            </Card>
+            </View>
 
             <Card style={styles.contentCard}>
               <SectionLabel text="Reframe" />
-              <Body style={{ color: colors.accent }}>{content.reframe}</Body>
+              <Body style={{ color: colors.accent, lineHeight: 26 }}>{content.reframe}</Body>
             </Card>
 
-            <Card style={[styles.actionCard, { borderColor: colors.primary + "44", backgroundColor: colors.primary + "0A" }]}>
+            <Card style={[styles.actionCard, { borderColor: accentColor + "44", backgroundColor: accentColor + "0A", borderWidth: 1 }]}>
               <SectionLabel text="Next Action" />
-              <Body style={{ color: colors.foreground, fontFamily: "Inter_500Medium" }}>{content.nextAction}</Body>
+              <Body style={{ color: colors.foreground, fontFamily: "Inter_500Medium", lineHeight: 26 }}>{content.nextAction}</Body>
             </Card>
 
             {!saved ? (
@@ -149,17 +130,22 @@ export default function CheckInScreen() {
                 style={{ width: "100%" }}
               />
             ) : (
-              <View style={[styles.savedBanner, { backgroundColor: colors.primary + "18", borderColor: colors.primary + "33" }]}>
-                <Muted style={{ color: colors.primary }}>Mood logged</Muted>
+              <View style={[styles.savedBanner, { backgroundColor: accentColor + "18", borderColor: accentColor + "44" }]}>
+                <Feather name="check-circle" size={16} color={accentColor} />
+                <Muted style={{ color: accentColor }}>Mood logged for today</Muted>
               </View>
             )}
           </View>
         )}
 
         {!selected && (
-          <View style={styles.emptyState}>
-            <Muted style={{ textAlign: "center" }}>
-              Select a mood above to get your instant direction.
+          <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+            <Feather name="radio" size={32} color={colors.mutedForeground} />
+            <Subheading style={{ marginTop: 12, textAlign: "center" }}>
+              Pick your current state
+            </Subheading>
+            <Muted style={{ textAlign: "center", marginTop: 4 }}>
+              Get an instant direction, reframe, and action.
             </Muted>
           </View>
         )}
@@ -187,40 +173,52 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
-  },
-  moodChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  moodChipText: {
-    fontSize: 14,
+    justifyContent: "space-between",
   },
   response: {
     gap: 12,
   },
-  directCard: {
+  responseHeader: {
+    padding: 16,
     borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
   },
-  directMessage: {
-    fontSize: 18,
-    lineHeight: 28,
-  },
-  contentCard: {
-    gap: 4,
-  },
-  actionCard: {
-    gap: 4,
-    borderWidth: 1,
-  },
-  savedBanner: {
+  responseIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
+    marginTop: 2,
+  },
+  directMessage: {
+    fontSize: 17,
+    lineHeight: 27,
+    flex: 1,
+  },
+  contentCard: {
+    gap: 6,
+  },
+  actionCard: {
+    gap: 6,
+  },
+  savedBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
     paddingVertical: 14,
     borderRadius: 12,
     borderWidth: 1,
   },
   emptyState: {
-    paddingVertical: 40,
+    paddingVertical: 48,
+    paddingHorizontal: 24,
     alignItems: "center",
+    borderWidth: 1,
+    marginTop: 8,
   },
 });
